@@ -158,10 +158,10 @@ def main(league_id, if_changed=False):
         weeks.append({"gw": g, "finished": done, "scores": scores, "prizes": prize,
                       "rank": ranks(scores)})
 
-    # Giải tháng, theo các phase chính thức của FPL
+    # Giải tháng: chỉ 10 tháng trong luật nhóm. FPL có thêm phase khác (Overall, Festive Fixtures...) thì bỏ qua
     months = []
     for ph in boot["phases"]:
-        if ph["name"] == "Overall":
+        if ph["name"] not in MONTH_VN:
             continue
         gws = range(ph["start_event"], ph["stop_event"] + 1)
         started = any(g in played for g in gws)
@@ -170,7 +170,7 @@ def main(league_id, if_changed=False):
         prize = split_prizes(totals, MONTH_PRIZES) if started else {}
         add(prize, "month", done, ph["stop_event"] in FIRST_HALF)
         months.append({
-            "name": MONTH_VN.get(ph["name"], ph["name"]),
+            "name": MONTH_VN[ph["name"]],
             "start": ph["start_event"], "stop": ph["stop_event"],
             "status": "done" if done else ("live" if started else "upcoming"),
             "totals": totals, "prizes": prize, "rank": ranks(totals) if totals else {},
